@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ko">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#002060">
+    <title>⭕!알파 - 학습 구조 간편 진단</title>
+    <!-- Google Fonts: Pretendard -->
+    <link rel="stylesheet" as="style" crossorigin
+        href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.8/dist/web/static/pretendard.css" />
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #002060;
+            --accent-color: #3b82f6;
+            --point-color: #ef4444;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-sub: #64748b;
+            --shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Pretendard', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background: var(--card-bg);
+            border-radius: var(--radius);
+            box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        /* Header */
+        header {
+            padding: 30px 24px;
+            text-align: center;
+            background: var(--primary-color);
+            color: white;
+        }
+
+        header img {
+            max-width: 120px;
+            margin-bottom: 12px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        header h1 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #fbbf24; /* Black & Yellow 대비감을 위한 포인트 컬러 추가 */
+        }
+
+        header p {
+            font-size: 1rem;
+            opacity: 0.95;
+            font-weight: 400;
+            line-height: 1.5;
+        }
+        
+        header p strong {
+            color: #fca5a5; /* 팩트폭격 문구 강조 */
+            font-weight: 700;
+        }
+
+        /* Question Section */
+        .question-section {
+            padding: 24px;
+            flex: 1;
+        }
+
+        .section-hook {
+            text-align: center;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px dashed #e2e8f0;
+        }
+
+        .section-hook span {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--point-color);
+            background: #fef2f2;
+            padding: 6px 16px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .question-card {
+            margin-bottom: 32px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s forwards;
+        }
+
+        .question-card:nth-child(1) { animation-delay: 0.1s; }
+        .question-card:nth-child(2) { animation-delay: 0.2s; }
+        .question-card:nth-child(3) { animation-delay: 0.3s; }
+        .question-card:nth-child(4) { animation-delay: 0.4s; }
+        .question-card:nth-child(5) { animation-delay: 0.5s; }
+
+        .q-text {
+            font-size: 1.1rem;
+            font-weight: 600;
+            line-height: 1.5;
+            margin-bottom: 16px;
+            word-break: keep-all;
+        }
+
+        .options {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .option-btn {
+            flex: 1;
+            height: 48px;
+            border: 1px solid #e2e8f0;
+            background: white;
+            border-radius: 8px;
+            font-weight: 600;
+            color: var(--text-sub);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .option-btn:hover {
+            border-color: var(--accent-color);
+            background: #eff6ff;
+            color: var(--accent-color);
+        }
+
+        .option-btn.selected {
+            background: var(--accent-color);
+            color: white;
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(59, 130, 246, 0.3);
+        }
+
+        .options-label {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 6px;
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        /* Button */
+        .submit-btn {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: white;
+            background: #cbd5e1;
+            border: none;
+            border-radius: 12px;
+            cursor: not-allowed;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+
+        .submit-btn.active {
+            background: var(--primary-color);
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(15, 23, 42, 0.3);
+        }
+
+        .submit-btn.active:hover {
+            transform: translateY(-2px);
+            background: #1e293b;
+        }
+
+        /* Result Section */
+        .result-section {
+            display: none;
+            padding: 24px;
+            animation: slideUp 0.6s ease-out;
+            text-align: center;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            width: 100%;
+            margin-bottom: 16px; /* 브릿지 문구와의 간격 조정을 위해 약간 줄임 */
+        }
+
+        /* 추가된 브릿지 문장 스타일 (시선 강제 포획 장치) */
+        .result-bridge {
+            text-align: center;
+            background: #f1f5f9; /* 연한 회색 배경으로 박스화 (방법 1) */
+            padding: 16px 20px;
+            border-radius: 12px;
+            margin-bottom: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .result-bridge .line-1 {
+            font-size: 0.9rem;
+            color: var(--text-sub);
+            font-weight: 500;
+        }
+
+        .result-bridge .line-2 {
+            font-size: 1.15rem;
+            color: var(--text-main);
+            font-weight: 700;
+            word-break: keep-all;
+        }
+
+        .result-bridge .highlight {
+            color: var(--point-color); /* ⭕!알파 레드 타격 */
+        }
+
+        .diagnosis-card {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 24px;
+            text-align: left;
+        }
+
+        .diagnosis-card.perfect {
+            background: #f0fdf4;
+            border-color: #bbf7d0;
+        }
+
+        .diagnosis-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--point-color);
+            margin-bottom: 12px;
+        }
+
+        .diagnosis-card.perfect .diagnosis-title {
+            color: #16a34a;
+        }
+
+        .diagnosis-text {
+            font-size: 1rem;
+            line-height: 1.6;
+            color: #334155;
+            white-space: pre-line;
+        }
+
+        /* 추가된 심리적 마찰 제거 (Friction Remover) 장치 */
+        .friction-remover {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 12px;
+            text-align: center;
+        }
+        
+        .friction-remover strong {
+            color: var(--point-color); /* 단 하나만 강조 */
+        }
+
+        .cta-btn {
+            display: block;
+            width: 100%;
+            text-decoration: none;
+            background: var(--point-color);
+            color: white;
+            padding: 16px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            transition: transform 0.2s;
+        }
+
+        .cta-btn:hover {
+            transform: scale(1.02);
+            background: #dc2626;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(50px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container" id="quiz-view">
+        <header>
+            <img src="원본남색.png" alt="Fields Math Logo">
+            <h1>⭕!알파 진단</h1>
+            <p>계속 틀리는 이유, 1분이면 확인됩니다.<br><strong>그건 원인이 아니라 '증상'입니다.</strong></p>
+        </header>
+
+        <div class="question-section">
+            <div class="section-hook">
+                <span>이 학생을 막고 있는 단 하나를 찾습니다</span>
+            </div>
+            <div id="questions-container">
+                <!-- Questions injected via JS -->
+            </div>
+        </div>
+
+        <div style="padding: 0 24px 30px;">
+            <button class="submit-btn" id="submit-btn" disabled>진단 결과 확인 ▶</button>
+        </div>
+    </div>
+
+    <div class="container" id="result-view" style="display: none;">
+        <header>
+            <img src="원본남색.png" alt="Fields Math Logo">
+            <h1>⭕!알파 진단 결과</h1>
+            <p>5x5 매트릭스 정밀 분석 완료</p>
+        </header>
+
+        <div class="result-section" style="display: block;">
+            <div class="chart-container">
+                <canvas id="radarChart"></canvas>
+            </div>
+
+            <!-- 최비서실장 지시: 시선이 '걸리도록' 브릿지 박스화 및 타이포 강조 -->
+            <div class="result-bridge">
+                <span class="line-1">계속 틀리는 이유는</span>
+                <span class="line-2">풀이가 아니라 <span class="highlight">구조</span>에 있습니다</span>
+            </div>
+
+            <div class="diagnosis-card" id="diagnosis-card">
+                <div class="diagnosis-title" id="diagnosis-title">분석 중...</div>
+                <div class="diagnosis-text" id="diagnosis-result">잠시만 기다려주세요.</div>
+            </div>
+
+            <!-- 최비서실장 지시: 상담 예약 전, 심리적 진입 장벽(부담) 완벽 제거 -->
+            <div class="friction-remover">
+                이건 전부가 아니라 <strong>단 하나만</strong> 바꾸면 됩니다
+            </div>
+
+            <!-- 안기사 적용용 코드 스니펫 -->
+            <button onclick="window.open('https://map.naver.com/p/entry/place/1936603387?c=15.00,0,0,0,dh&placePath=/ticket?fromPanelNum=1&additionalHeight=76&timestamp=202604022150&locale=ko&svcName=map_pcv5', '_blank')" 
+                class="cta-btn" style="background-color: #E50014; border: none; cursor: pointer;">
+                지금 바로 바꾸기 ▶
+            </button>
+            <div style="margin-top: 16px;">
+                <button onclick="location.reload()"
+                    style="background:none; border:none; color:#64748b; text-decoration:underline; cursor:pointer; font-weight: 600;">다시
+                    진단하기</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="db.js"></script>
+    <script>
+        let _u = {}; 
+        const _t = questions.length, 
+              _qc = document.getElementById("questions-container"), 
+              _sb = document.getElementById("submit-btn"); 
+              
+        questions.forEach((e => { 
+            const t = document.createElement("div"); 
+            t.className = "question-card", 
+            t.innerHTML = `
+                <div class="q-text">${e.text}</div>
+                <div class="options" id="opt-container-${e.id}">
+                    ${[1, 2, 3, 4, 5].map((t => `
+                        <button class="option-btn" onclick="_so('${e.id}', ${t}, this)">${t}</button>
+                    `)).join("")}
+                </div>
+                <div class="options-label">
+                    <span>전혀 아니다</span>
+                    <span>매우 그렇다</span>
+                </div>
+            `, _qc.appendChild(t) 
+        })); 
+        
+        window._so = function (e, t, n) { 
+            _u[e] = t; 
+            const o = document.getElementById(`opt-container-${e}`), 
+                  c = o.getElementsByClassName("option-btn"); 
+            for (let e of c) e.classList.remove("selected"); 
+            n.classList.add("selected"), _cc() 
+        }; 
+        
+        function _cc() { 
+            Object.keys(_u).length === _t && (_sb.disabled = !1, _sb.classList.add("active"), _sb.innerText = "진단 결과 확인 ▶") 
+        } 
+        
+        _sb.addEventListener("click", (() => { 
+            Object.keys(_u).length === _t && _sr() 
+        })); 
+        
+        function _sr() { 
+            document.getElementById("quiz-view").style.display = "none", 
+            document.getElementById("result-view").style.display = "flex", 
+            _rc(), _aw() 
+        } 
+        
+        function _aw() { 
+            const e = document.getElementById("diagnosis-title"), 
+                  t = document.getElementById("diagnosis-result"), 
+                  n = document.getElementById("diagnosis-card"), 
+                  o = [{ id: "Strategy", v: _u.Strategy, p: 1 }, { id: "Error", v: _u.Error, p: 2 }, { id: "Test", v: _u.Test, p: 3 }, { id: "Self", v: _u.Self, p: 4 }, { id: "Habit", v: _u.Habit, p: 5 }]; 
+                  
+            o.sort(((e, t) => e.v !== t.v ? e.v - t.v : e.p - t.p)); 
+            const c = o[0]; 
+            
+            /* 최비서실장 지시: 만점자(5점)에게 칭찬 대신 '불안한 안정감' 주입 */
+            5 === c.v ? (e.innerHTML = "문제가 없어 보이죠.<br>그래서 대부분 여기서 멈춥니다.", t.innerText = "지금 구조는 안정적입니다.\n하지만 성적을 올리는 결정적 차이는 여기서 갈립니다.", n.classList.add("perfect")) : (e.innerText = "가장 시급하게 타격해야 할 병목 구간입니다.", t.innerText = commentsDB[c.id][c.v], n.classList.remove("perfect")) 
+        } 
+        
+        function _rc() { 
+            const e = document.getElementById("radarChart").getContext("2d"); 
+            new Chart(e, { 
+                type: "radar", 
+                data: { 
+                    labels: ["사고전략", "오답관리", "시험대응", "자기주도", "학습습관"], 
+                    datasets: [{ 
+                        label: "나의 학습 구조", 
+                        data: [_u.Strategy, _u.Error, _u.Test, _u.Self, _u.Habit], 
+                        fill: !0, 
+                        backgroundColor: "rgba(239, 68, 68, 0.2)", 
+                        borderColor: "rgb(239, 68, 68)", 
+                        pointBackgroundColor: "rgb(239, 68, 68)", 
+                        pointBorderColor: "#fff", 
+                        pointHoverBackgroundColor: "#fff", 
+                        pointHoverBorderColor: "rgb(239, 68, 68)" 
+                    }] 
+                }, 
+                options: { 
+                    responsive: !0, 
+                    maintainAspectRatio: !1, 
+                    scales: { 
+                        r: { 
+                            angleLines: { color: "#e2e8f0" }, 
+                            grid: { color: "#e2e8f0" }, 
+                            pointLabels: { font: { family: "'Pretendard', sans-serif", size: 12, weight: "bold" }, color: "#1e293b" }, 
+                            suggestedMin: 0, 
+                            suggestedMax: 5, 
+                            ticks: { stepSize: 1, display: !1 } 
+                        } 
+                    }, 
+                    plugins: { legend: { display: !1 } } 
+                } 
+            }) 
+        }
+    </script>
+</body>
+
+</html>
