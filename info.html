@@ -94,7 +94,7 @@
                 <div class="absolute -top-3 left-5 bg-yellow-custom text-navy text-xs font-bold px-4 py-1.5 rounded-full">
                     STEP 2
                 </div>
-                <h3 class="font-black text-xl text-navy mb-2">생각과 계산을 나눕니다</h3>
+                <h3 class="font-black text-[17px] text-navy mb-2 tracking-tight">뼈대(풀이의 흐름)와 살(계산 등)을 나눕니다</h3>
                 <p class="text-gray-600 text-sm mb-4 keep-all">왼쪽은 '생각', 오른쪽은 '계산'으로 분리합니다.</p>
                 
                 <div class="flex border border-gray-200 rounded-lg overflow-hidden mb-4 bg-white">
@@ -157,13 +157,12 @@
         <!-- 5. 하단 고정 CTA 버튼 (Sticky Bottom Bar) -->
         <div class="fixed bottom-0 w-full max-w-[480px] flex h-[72px] shadow-[0_-4px_10px_rgba(0,0,0,0.1)] z-50">
             <!-- 톡톡/예약 상담하기 (네이버 스마트 플레이스 예약으로 직행 - 진입장벽 낮춤) -->
-            <button onclick="window.open('https://map.naver.com/p/entry/place/1936603387?c=15.00,0,0,0,dh&placePath=/ticket?fromPanelNum=1&additionalHeight=76&timestamp=202604022150&locale=ko&svcName=map_pcv5', '_blank')" class="flex-[4] bg-[#1a233a] text-white font-bold text-[15px] flex items-center justify-center border-r border-gray-600 transition hover:bg-[#25304b]">
-                📅 지금 내원 상담 예약하기
+            <button onclick="window.open('https://map.naver.com/p/entry/place/1936603387?c=15.00,0,0,0,dh&placePath=/ticket?fromPanelNum=1&additionalHeight=76&timestamp=202604022150&locale=ko&svcName=map_pcv5', '_blank')" class="flex-1 bg-[#1a233a] text-white font-bold text-[15px] flex items-center justify-center border-r border-gray-600 transition hover:bg-[#25304b] px-2">
+                📅 내원 상담 예약하기
             </button>
             <!-- 진단하기 (홈페이지 메인으로 연결하여 재원생 관리 시스템 과시) -->
-            <button onclick="location.href='https://fieldsmath.kr'" class="flex-[6] bg-red-custom text-white flex flex-col items-center justify-center transition hover:bg-red-700">
-                <span class="text-[11px] opacity-90 mb-0.5">지금 상태 확인</span>
-                <span class="font-black text-lg">지금 1분 진단하기 ▶</span>
+            <button onclick="location.href='https://fieldsmath.kr'" class="flex-1 bg-red-custom text-white font-bold text-[15px] flex items-center justify-center transition hover:bg-red-700 px-2">
+                지금 1분 진단하기 ▶
             </button>
         </div>
 
