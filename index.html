@@ -49,6 +49,76 @@
             animation: pulse-custom 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
         }
         .word-keep { word-break: keep-all; }
+        
+        /* 2차 개편 애니메이션 */
+        @keyframes subtle-pulse {
+            0%, 100% { opacity: 1; box-shadow: 0 0 0 rgba(212, 175, 55, 0); }
+            50% { opacity: 0.85; box-shadow: 0 0 12px rgba(212, 175, 55, 0.4); }
+        }
+        .animate-subtle-pulse {
+            animation: subtle-pulse 2.2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+        }
+
+        @keyframes gold-glow {
+            0%, 100% { box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.4), 0 8px 10px -6px rgba(212, 175, 55, 0.2); }
+            50% { box-shadow: 0 18px 35px -5px rgba(212, 175, 55, 0.6), 0 12px 15px -6px rgba(212, 175, 55, 0.3); }
+        }
+        .animate-gold-glow {
+            animation: gold-glow 3s ease-in-out infinite;
+        }
+
+        .diagonal-shine {
+            position: relative;
+            overflow: hidden;
+        }
+        .diagonal-shine::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(
+                to right,
+                rgba(255, 255, 255, 0) 0%,
+                rgba(255, 255, 255, 0.3) 50%,
+                rgba(255, 255, 255, 0) 100%
+            );
+            transform: skewX(-25deg);
+            animation: shine-effect 5s infinite;
+        }
+        @keyframes shine-effect {
+            0% { left: -100%; }
+            15% { left: 200%; }
+            100% { left: 200%; }
+        }
+        
+        .sparkle {
+            position: absolute;
+            background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0) 70%);
+            border-radius: 50%;
+            opacity: 0;
+            animation: sparkle-anim 3s ease-in-out infinite;
+            z-index: 20;
+            pointer-events: none;
+        }
+        .sparkle:nth-child(1) { top: -2px; right: 20px; width: 12px; height: 12px; animation-delay: 0s; }
+        .sparkle:nth-child(2) { bottom: 12px; left: 12px; width: 8px; height: 8px; animation-delay: 1.2s; }
+        .sparkle:nth-child(3) { top: 35px; left: -4px; width: 10px; height: 10px; animation-delay: 2.5s; }
+
+        @keyframes sparkle-anim {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 0.9; transform: scale(1.2); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .animate-subtle-pulse, .animate-gold-glow, .diagonal-shine::before, .sparkle {
+                animation: none !important;
+            }
+            .animate-gold-glow {
+                box-shadow: 0 10px 25px -5px rgba(212, 175, 55, 0.3) !important;
+            }
+        }
     </style>
 </head>
 <body class="bg-[#FBFBFE] text-slate-900 overflow-x-hidden select-none">
@@ -85,59 +155,118 @@
         <!-- Hero Section -->
         <div class="mb-12 text-center">
             
-            <!-- 1. ⭕!알파 진단 뱃지 (원장님 디테일 패치) -->
-            <div class="inline-flex items-center px-3 py-1 rounded-full bg-[#D4AF37]/10 text-[#D4AF37] text-[11px] font-bold mb-6 border border-[#D4AF37]/20">
-                <span class="text-red-500 text-[11px] font-black mr-[1px] translate-y-[-0.5px]">⭕</span>
-                <span class="tracking-tighter">!알파 진단</span>
+            <!-- 1. 메인 상단 라벨 -->
+            <div class="inline-flex items-center px-3 py-1.5 rounded-full bg-[#D4AF37]/15 text-[#D4AF37] text-[11px] font-bold mb-6 border border-[#D4AF37]/30 animate-subtle-pulse">
+                <span class="text-red-500 text-[12px] font-black mr-[2px] translate-y-[-0.5px]">NEW</span>
+                <span class="tracking-tighter text-[#D4AF37] opacity-90">· 기말고사 점수 회복 진단</span>
             </div>
             
-            <!-- 2. 메인 카피: 틀리기 전에 바꾸는 시스템 -->
+            <!-- 2. 메인 카피 -->
             <h2 class="text-2xl font-extrabold text-[#050A1F] leading-snug mb-4 tracking-tight word-keep">
-                틀리기 전에 바꾸는<br>
-                <span class="text-[#D4AF37]">시스템</span>
+                억울한 점수,<br>
+                <span class="text-[#D4AF37]">시험지에서 되찾아 드립니다.</span>
             </h2>
             
-            <!-- 3. 서브 카피: 증상과 원인 타격 -->
+            <!-- 3. 강조 문구 -->
             <div class="mb-4">
                 <span class="inline-block bg-[#050A1F] text-[#D4AF37] px-4 py-1.5 rounded-md text-[13px] font-bold tracking-tight shadow-md word-keep">
-                    "그건 원인이 아니라 증상입니다"
+                    "몰라서 틀린 점수와 억울하게 놓친 점수는 다릅니다."
                 </span>
             </div>
 
-            <!-- 4. 설명 카피: 잘못된 풀이 습관 -->
-            <p class="text-slate-500 text-[13px] font-medium leading-relaxed max-w-[240px] mx-auto word-keep">
-                계속 틀리는 이유는<br>
-                <strong class="text-slate-800">'잘못된 풀이 습관'</strong>입니다.<br>
-                오!알파는 딱 한 지점만 바꿉니다.
+            <!-- 4. 서브 문구 -->
+            <p class="text-slate-500 text-[13px] font-medium leading-relaxed max-w-[260px] mx-auto word-keep">
+                기말고사 시험지를 올리면<br>
+                <strong class="text-slate-800">문항별로 점수가 빠져나간 이유와<br>다음 시험에서 되찾을 방법</strong>을 분석합니다.
             </p>
         </div>
 
-        <!-- Action Buttons Grid -->
-        <div class="w-full max-w-[320px] grid grid-cols-2 gap-5 mb-14 px-1">
-            <!-- 1. Diagnosis Button (연결: help.html) -->
-            <button onclick="location.href='help.html'" class="group relative bg-[#050A1F] text-white aspect-square rounded-[2.8rem] shadow-xl transition-all active:scale-90 flex flex-col items-center justify-center p-4 border border-white/5">
-                <div class="mb-3 w-10 h-10 bg-white/10 rounded-2xl flex items-center justify-center border border-white/10 shadow-inner">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+        <!-- Action Buttons -->
+        <div class="w-full max-w-[340px] flex flex-col gap-4 mb-14 px-1">
+            <!-- 1. Main Button: 시험포렌식 시작하기 -->
+            <button onclick="location.href='https://fields-forensic.vercel.app'" class="diagonal-shine animate-gold-glow group relative gold-gradient text-[#050A1F] w-full rounded-[2.5rem] transition-all duration-300 hover:-translate-y-[3px] active:scale-95 flex flex-col items-center justify-center py-7 px-4 border border-white/40">
+                <!-- Sparkles -->
+                <div class="sparkle"></div>
+                <div class="sparkle"></div>
+                <div class="sparkle"></div>
+                
+                <div class="absolute top-4 right-4 animate-subtle-pulse bg-[#050A1F]/10 px-2.5 py-1 rounded-full backdrop-blur-md border border-[#050A1F]/20 shadow-sm">
+                    <span class="text-[#050A1F] text-[10px] font-black tracking-wider">NEW</span>
                 </div>
-                <div class="text-center">
-                    <h3 class="text-[13.5px] font-black leading-tight tracking-tighter whitespace-nowrap mb-0.5">지금 1분 진단 <span class="text-red-500 text-[10px] align-middle">▶</span></h3>
-                    <p class="text-[#D4AF37] text-[8px] tracking-[0.15em] font-black opacity-80 uppercase">O!Alpha</p>
+                
+                <div class="mb-3 w-12 h-12 bg-[#050A1F] rounded-2xl flex items-center justify-center shadow-lg transform group-hover:scale-105 transition-transform duration-300">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"></path><polyline points="14 2 14 8 20 8"></polyline><circle cx="11.5" cy="14.5" r="2.5"></circle><path d="m13.3 16.3 2.7 2.7"></path></svg>
+                </div>
+                <div class="text-center relative z-10">
+                    <h3 class="text-[22px] font-black leading-tight mb-1 tracking-tight">시험포렌식 시작하기</h3>
+                    <p class="text-[#050A1F]/70 text-[11px] tracking-[0.2em] font-black uppercase">EXAM FORENSIC</p>
                 </div>
             </button>
 
-            <!-- 2. Members Button (연결: 학생용 클라우드 앱) -->
-            <button onclick="location.href='https://fields-edutech-system.vercel.app/care/login'" class="shimmer group relative gold-gradient text-[#050A1F] aspect-square rounded-[2.8rem] shadow-xl transition-all active:scale-90 flex flex-col items-center justify-center p-4 border border-white/30">
-                <div class="absolute top-2 right-2 animate-pulse-custom">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364-.707.707M6.343 17.657l-.707.707m0-12.728.707.707m11.314 11.314.707.707"></path></svg>
+            <!-- Secondary Buttons Grid -->
+            <div class="grid grid-cols-2 gap-4 mt-2">
+                <!-- 2. Members Button (연결: 오알파 게임) -->
+                <button onclick="location.href='https://oalpha.vercel.app/'" class="group relative bg-[#050A1F] text-white aspect-[4/3] rounded-[1.5rem] shadow-md transition-all active:scale-95 flex flex-col items-center justify-center p-3 border border-white/5 opacity-90 hover:opacity-100">
+                    <div class="mb-2 w-8 h-8 bg-white/10 rounded-xl flex items-center justify-center border border-white/10">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="text-[12px] font-bold leading-tight tracking-tight mb-0.5 text-white/90">재원생 O!알파</h3>
+                        <p class="text-[#D4AF37] text-[8px] tracking-[0.15em] font-bold opacity-70 uppercase">MEMBER</p>
+                    </div>
+                </button>
+
+                <!-- 3. Diagnosis Button (연결: help.html) -->
+                <button onclick="location.href='help.html'" class="group relative bg-white text-[#050A1F] aspect-[4/3] rounded-[1.5rem] shadow-sm transition-all active:scale-95 flex flex-col items-center justify-center p-3 border border-slate-100 opacity-90 hover:opacity-100">
+                    <div class="mb-2 w-8 h-8 bg-slate-50 rounded-xl flex items-center justify-center border border-slate-100">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#050A1F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 11 3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
+                    </div>
+                    <div class="text-center">
+                        <h3 class="text-[12px] font-bold leading-tight tracking-tight mb-0.5 text-slate-700">1분 진단</h3>
+                        <p class="text-slate-400 text-[8px] tracking-[0.15em] font-bold uppercase">DIAGNOSIS</p>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- 시험포렌식이 보는 것 Section -->
+        <div class="w-full max-w-[340px] mb-14 text-left">
+            <h3 class="text-lg font-black text-[#050A1F] mb-5 tracking-tight px-1 border-l-4 border-[#D4AF37] pl-3">시험포렌식이 되찾는 것</h3>
+            <div class="space-y-3">
+                <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-slate-200"></div>
+                    <h4 class="text-[14px] font-bold text-slate-800 mb-1.5 flex items-center gap-2">
+                        <span class="text-[#D4AF37] font-black">1.</span> 억울하게 놓친 점수를 찾습니다
+                    </h4>
+                    <p class="text-[12px] text-slate-500 leading-relaxed word-keep">
+                        점수는 결과입니다.<br>시험지는 어디서 점수가 빠져나갔는지 보여줍니다.
+                    </p>
                 </div>
-                <div class="mb-3 w-10 h-10 bg-[#050A1F] rounded-2xl flex items-center justify-center shadow-lg">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
+                <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-slate-200"></div>
+                    <h4 class="text-[14px] font-bold text-slate-800 mb-1.5 flex items-center gap-2">
+                        <span class="text-[#D4AF37] font-black">2.</span> 점수가 빠져나간 이유를 문항별로 나눕니다
+                    </h4>
+                    <p class="text-[12px] text-slate-500 leading-relaxed word-keep">
+                        실수인지, 개념 혼선인지,<br>조건 해석 문제인지 구분합니다.
+                    </p>
                 </div>
-                <div class="text-center">
-                    <h3 class="text-xs font-black leading-tight mb-0.5 tracking-tight">재원생 전용<br>점검</h3>
-                    <p class="text-[#050A1F]/50 text-[8px] tracking-[0.15em] font-black uppercase">Member</p>
+                <div class="bg-white rounded-2xl p-5 border border-slate-100 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 w-1 h-full bg-slate-200"></div>
+                    <h4 class="text-[14px] font-bold text-slate-800 mb-1.5 flex items-center gap-2">
+                        <span class="text-[#D4AF37] font-black">3.</span> 다음 시험에서 되찾을 점수를 제시합니다
+                    </h4>
+                    <p class="text-[12px] text-slate-500 leading-relaxed word-keep">
+                        이번 시험지를 바탕으로<br>다음 시험에서 먼저 되찾을 지점을 찾습니다.
+                    </p>
                 </div>
-            </button>
+            </div>
+            
+            <div class="mt-6 text-center">
+                <a href="forensic.html" class="inline-flex items-center justify-center gap-1 text-[12px] font-bold text-slate-400 hover:text-slate-600 transition-colors">
+                    자세히 보기 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+                </a>
+            </div>
         </div>
 
         <!-- Contact Information Card -->
